@@ -2,11 +2,13 @@ import { useState } from "react";
 import ArtworkGrid from "./components/ArtworkGrid";
 import { useArtworks } from "./hooks/useArtwork";
 import { useExhibition } from "./hooks/useExhibition";
+import { useServerWake } from "./hooks/useServerWake";
 
 export default function App() {
   const [term, setTerm] = useState("");
   const { artworks, loading, error, fetchArtworks } = useArtworks();
   const { collection, addArtwork, removeArtwork } = useExhibition();
+  const isWaking = useServerWake();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,7 +41,22 @@ export default function App() {
               Search
             </button>
           </form>
-          {loading && <p className="text-center text-gray-500">Loading...</p>}
+          <div role="status">
+            {isWaking ? (
+              <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-center text-amber-900">
+                <p className="font-semibold">Waking up the server…</p>
+                <p className="text-sm">
+                  It sleeps when nobody is using it, so this can take up to a
+                  minute.{" "}
+                  {loading
+                    ? "Your results will appear as soon as it is ready."
+                    : "You can search now, and your results will appear when it is ready."}
+                </p>
+              </div>
+            ) : (
+              loading && <p className="text-center text-gray-500">Loading...</p>
+            )}
+          </div>
           {error && <p className="text-center text-red-500">{error}</p>}
           {artworks.length > 0 && (
             <>
